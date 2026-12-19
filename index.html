@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Polat Studio — Çekya Vize Süreci (0-5 Yaş + Muvafakatname + Sigorta + VFS)</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #1e293b;
+      --card-2: #152033;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #22c55e;
+      --warn: #f59e0b;
+      --border: #334155;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      background: linear-gradient(180deg, #090e1a 0%, var(--bg) 100%);
+      color: var(--text);
+      line-height: 1.55;
+    }
+    .wrap {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 24px 16px 72px;
+    }
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .brand {
+      font-size: 12px;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--accent);
+      font-weight: 700;
+    }
+    h1 { margin: 4px 0 4px; font-size: 25px; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 13.5px; }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    select, button, input[type="number"], input[type="date"] {
+      background: var(--card);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 13.5px;
+      font-family: inherit;
+    }
+    input[type="number"] { width: 72px; }
+    button { cursor: pointer; }
+    button:hover:not(:disabled), select:hover, input:hover { border-color: var(--accent); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .view-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .view-tab {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .view-tab.active {
+      background: var(--accent);
+      color: #090e1a;
+      border-color: var(--accent);
+    }
+
+    .top-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr;
+      gap: 14px;
+      margin-bottom: 16px;
+    }
+    @media (max-width: 820px) {
+      .top-grid { grid-template-columns: 1fr; }
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 15px 16px;
+    }
+    .progress-head {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 13.5px;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .bar {
+      height: 11px;
+      background: #090e1a;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar > div {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2));
+      transition: width 0.25s ease;
+    }
+    .cost-summary {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .cost-big { font-size: 24px; font-weight: 800; color: var(--accent-2); }
+    .cost-sub { font-size: 13px; color: var(--muted); }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 8px;
+      margin-top: 12px;
+    }
+    .step-pill {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: left;
+      font-size: 12px;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+    .step-pill strong { font-size: 13px; color: var(--text); }
+    .step-pill.active { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent) inset; }
+    .step-pill.done { border-color: var(--accent-2); color: var(--accent-2); }
+    .step-pill.locked { opacity: 0.55; }
+
+    .stage-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
+    }
+    .stage-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 14px;
+    }
+    .stage-kicker {
+      font-size: 12px;
+      color: var(--accent);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+    .stage-title { margin: 2px 0 0; font-size: 21px; }
+    .pill {
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      color: var(--muted);
+    }
+    .pill.ok { color: var(--accent-2); border-color: rgba(34,197,94,0.4); }
+    .pill.warn { color: var(--warn); border-color: rgba(245,158,11,0.4); }
+    .pill.info { color: var(--accent); border-color: rgba(56,189,248,0.4); }
+
+    .before-box {
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 14px;
+    }
+    .before-box h3 {
+      margin: 0 0 6px;
+      font-size: 14px;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .before-box ul { margin: 0; padding-left: 18px; font-size: 13.5px; color: #e2e8f0; }
+
+    .warn-box {
+      background: rgba(245, 158, 11, 0.09);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+      color: #f1f5f9;
+    }
+    .warn-box strong { color: var(--warn); }
+
+    .ok-box {
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.35);
+      border-radius: 12px;
+      padding: 13px 15px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+      color: #f1f5f9;
+    }
+    .ok-box strong { color: var(--accent-2); }
+
+    .cost-box {
+      background: rgba(34, 197, 94, 0.07);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 14px;
+      font-size: 13.5px;
+    }
+    .cost-box-title { font-weight: 700; color: var(--accent-2); margin-bottom: 6px; }
+    .cost-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 6px;
+      padding: 4px 0;
+      border-bottom: 1px dashed rgba(51,65,85,0.6);
+    }
+    .cost-row:last-child { border-bottom: none; font-weight: 700; }
+
+    .task {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .task-head { display: flex; align-items: flex-start; gap: 10px; }
+    .task-order {
+      min-width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent);
+      margin-top: 1px;
+    }
+    .task input[type="checkbox"] {
+      margin-top: 4px;
+      transform: scale(1.2);
+      accent-color: var(--accent-2);
+      cursor: pointer;
+    }
+    .task-label { flex: 1; font-weight: 600; font-size: 14.5px; cursor: pointer; }
+    .task.done .task-label { text-decoration: line-through; color: var(--muted); }
+    .task-detail {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px dashed var(--border);
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px;
+      font-size: 13px;
+      color: #cbd5e1;
+    }
+    .detail-box { background: #0b1120; border-radius: 8px; padding: 8px 10px; }
+    .detail-box strong { display: block; font-size: 11px; color: var(--accent); margin-bottom: 2px; }
+
+    .diff-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .diff-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 13px;
+    }
+    .diff-card h4 { margin: 0 0 6px; color: var(--accent); font-size: 14px; }
+    .diff-card p, .diff-card ul { margin: 0; font-size: 13.5px; color: #cbd5e1; }
+    .diff-card ul { padding-left: 18px; margin-top: 6px; }
+
+    .nav-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+    .btn-primary {
+      background: var(--accent);
+      color: #090e1a;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .notes-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+    }
+    textarea {
+      width: 100%;
+      min-height: 90px;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+      font-family: inherit;
+      resize: vertical;
+    }
+    .small { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <div class="brand">Polat Studio • Sıralı Vize Motoru</div>
+        <h1>Çek Cumhuriyeti Vize Süreci (0–5 Yaş + Muvafakatname + Sigorta + VFS)</h1>
+        <p class="subtitle">Kademeli başvuru takibi, 0–5 yaş muafiyetleri, muvafakatname, sigorta tarih hesabı ve il bazlı VFS şubesi.</p>
+      </div>
+      <div class="controls">
+        <label style="font-size:12px;color:var(--muted);">Yetişkin
+          <input type="number" id="adultsInput" min="1" max="10" value="2" />
+        </label>
+        <label style="font-size:12px;color:var(--muted);">0–5 Yaş
+          <input type="number" id="under6Input" min="0" max="10" value="2" />
+        </label>
+        <label style="font-size:12px;color:var(--muted);">6–11 Yaş
+          <input type="number" id="kids6to11Input" min="0" max="10" value="0" />
+        </label>
+        <label style="font-size:12px;color:var(--muted);">1 € ≈ TL
+          <input type="number" id="eurRateInput" min="1" step="0.5" value="38" />
+        </label>
+        <select id="transportSelect" aria-label="Ulaşım">
+          <option value="flight">Uçuş</option>
+          <option value="car">Özel Araç</option>
+        </select>
+        <select id="lockModeSelect" aria-label="Mod">
+          <option value="free">Serbest Mod</option>
+          <option value="strict">Sıralı Kilit</option>
+        </select>
+        <button id="resetBtn" type="button">Sıfırla</button>
+      </div>
+    </header>
+
+    <div class="view-tabs">
+      <button type="button" class="view-tab active" data-view="stages">1. Kademeli Süreç</button>
+      <button type="button" class="view-tab" data-view="under6">2. 6 Yaş Altı (0–5 Yaş)</button>
+      <button type="button" class="view-tab" data-view="muvafakat">3. Muvafakatname</button>
+      <button type="button" class="view-tab" data-view="insurance">4. Sigorta Rehberi</button>
+      <button type="button" class="view-tab" data-view="branch">5. İle Göre VFS Şubesi</button>
+    </div>
+
+    <div class="top-grid">
+      <div class="panel">
+        <div class="progress-head">
+          <span id="overallText">Genel İlerleme: 0 / 0 görev</span>
+          <span id="peopleSummary">2 Yetişkin + 2 (0–5 Yaş) + 0 (6–11 Yaş)</span>
+        </div>
+        <div class="bar"><div id="overallBar"></div></div>
+        <div class="stepper" id="stepper"></div>
+      </div>
+
+      <div class="panel">
+        <div class="stage-kicker" style="margin-bottom:6px;">Tüm Aşamalar Tahmini Toplam</div>
+        <div class="cost-summary">
+          <div class="cost-big" id="totalEur">0 €</div>
+          <div class="cost-sub" id="totalTry">≈ 0 TL</div>
+        </div>
+        <div class="small" id="feeNote" style="margin-top:8px;">
+          6 yaş altı çocuklar için Schengen vize harcı 0 € hesaplanır. Servis/sigorta/fotoğraf kalemleri kuruma göre değişebilir.
+        </div>
+      </div>
+    </div>
+
+    <main id="view-stages"></main>
+
+    <section id="view-under6" class="stage-card hidden">
+      <div class="stage-top">
+        <div>
+          <div class="stage-kicker">Yaş Grubu Rehberi</div>
+          <h2 class="stage-title">6 Yaş Altı (0–5 Yaş) Çocuklar İçin Farklar ve Evraklar</h2>
+        </div>
+        <span class="pill ok">Vize Harcı: 0 € (Muaf)</span>
+      </div>
+
+      <div class="diff-grid">
+        <div class="diff-card">
+          <h4>Vize Harcı</h4>
+          <p>0–5 yaş aralığında Schengen vize harcı alınmaz. Sadece aracı kurum servis bedeli (uygulanıyorsa), sigorta ve fotoğraf kalemleri gündeme gelir.</p>
+        </div>
+        <div class="diff-card">
+          <h4>Parmak İzi / Biyometri</h4>
+          <p>12 yaş altı çocuklarda parmak izi muafiyeti bulunur; ancak pasaport, fotoğraf ve başvuru formunun ebeveynlerce imzalanması gerekir.</p>
+        </div>
+        <div class="diff-card">
+          <h4>Okul / Eğitim Belgesi</h4>
+          <p>İlkokul/öğrenci belgesi istenmez. Kreş veya anaokuluna gidiyorsa isteğe bağlı kayıt yazısı eklenebilir; zorunlu değildir.</p>
+        </div>
+      </div>
+
+      <div class="before-box">
+        <h3>0–5 Yaş Çocuklar İçin Hazırlanacak Evrak Listesi</h3>
+        <ul>
+          <li><strong>Pasaport:</strong> Dönüşten sonra en az 3 ay geçerli ve boş sayfalı.</li>
+          <li><strong>Biyometrik Fotoğraf:</strong> 3.5×4.5 cm, açık/beyaz fon, gölge ve oyuncak/emzik olmadan net yüz ifadesi (bebeklerde gözlerin açık olması kritik).</li>
+          <li><strong>Başvuru Formu:</strong> Ebeveynler tarafından doldurulmuş ve imzalanmış.</li>
+          <li><strong>Nüfus Kayıt Örneği:</strong> e-Devlet barkodlu, aile bağını gösteren tam vukuatlı belge.</li>
+          <li><strong>Sponsorluk / Masraf Dilekçesi:</strong> Masrafların ebeveyn tarafından karşılandığını belirten kısa yazı.</li>
+          <li><strong>Muvafakatname:</strong> Gerekirse noter onaylı ebeveyn izni (başvuru öncesi güncel şartı teyit et).</li>
+          <li><strong>Seyahat Sağlık Sigortası:</strong> En az 30.000 € teminatlı poliçe.</li>
+        </ul>
+      </div>
+
+      <div class="cost-box" id="under6CostBox"></div>
+    </section>
+
+    <section id="view-muvafakat" class="stage-card hidden">
+      <div class="stage-top">
+        <div>
+          <div class="stage-kicker">Ebeveyn İzin Belgesi</div>
+          <h2 class="stage-title">Muvafakatname Nedir, Ne İçin ve Nasıl Alınır?</h2>
+        </div>
+        <span class="pill info">Noter Onaylı Belge</span>
+      </div>
+
+      <div class="diff-grid">
+        <div class="diff-card">
+          <h4>Muvafakatname Nedir?</h4>
+          <p>18 yaşından küçük çocukların yurt dışına çıkabilmesi ve adına vize başvurusu yapılabilmesi için anne ve babanın noter huzurunda verdiği resmi izin belgesidir.</p>
+        </div>
+        <div class="diff-card">
+          <h4>Ne İçin / Ne Zaman Gerekir?</h4>
+          <ul>
+            <li>Çocuk yalnızca anne veya yalnızca babayla gidiyorsa diğer ebeveynden gerekir.</li>
+            <li>Ebeveynler olmadan (yakın/akraba ile) gidiyorsa her iki ebeveynden de istenir.</li>
+            <li>İki ebeveyn birlikte gidiyor olsa bile bazı merkezler veya sınır kontrolleri güncel uygulamada talep edebilir.</li>
+          </ul>
+        </div>
+        <div class="diff-card">
+          <h4>Notere Gitmeden Önce</h4>
+          <ul>
+            <li>Anne ve babanın T.C. kimlik kartları</li>
+            <li>Çocukların kimlik/pasaport bilgileri</li>
+            <li>Rota/ülke (Çek Cumhuriyeti / Schengen) ve tarih aralığı</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="warn-box">
+        <strong>Dikkat:</strong> Muvafakatnameyi seyahatten çok erken değil, güncel geçerlilik süresi içinde kalacak şekilde (genellikle başvurudan birkaç hafta önce) düzenlet.
+      </div>
+    </section>
+
+    <section id="view-insurance" class="stage-card hidden">
+      <div class="stage-top">
+        <div>
+          <div class="stage-kicker">Zorunlu Poliçe</div>
+          <h2 class="stage-title">Seyahat Sağlık Sigortası: Nereden ve Hangi Tarihler İçin?</h2>
+        </div>
+        <span class="pill ok">Min. 30.000 € Teminat</span>
+      </div>
+
+      <div class="diff-grid">
+        <div class="diff-card">
+          <h4>Nereden Alınır?</h4>
+          <ul>
+            <li>Yetkili sigorta acentelerinden veya sigorta şirketlerinin resmi kanallarından alınır.</li>
+            <li>Tüm Schengen bölgesinde geçerli, acil tedavi ve ülkeye dönüş teminatlı olmalıdır.</li>
+            <li>QR/barkodlu veya ıslak imzalı/kaşeli çıktısını dosyaya ekle.</li>
+          </ul>
+        </div>
+        <div class="diff-card">
+          <h4>Hangi Tarihler İçin Alınmalı?</h4>
+          <p>Gidiş ve dönüş tarihini gir; güvenli <strong>-1 gün / +1 gün tamponlu</strong> poliçe aralığını hesaplayalım:</p>
+          <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;">
+            <label style="font-size:12px;color:var(--muted);">Gidiş
+              <input type="date" id="goDateInput" />
+            </label>
+            <label style="font-size:12px;color:var(--muted);">Dönüş
+              <input type="date" id="backDateInput" />
+            </label>
+          </div>
+          <div class="ok-box" id="insuranceCalcBox" style="margin-top:10px;margin-bottom:0;">
+            Gidiş ve dönüş tarihini seçtiğinde önerilen poliçe aralığı burada görünür.
+          </div>
+        </div>
+      </div>
+
+      <div class="warn-box">
+        <strong>Tarih Uyumu:</strong> Uçuş/araç gecikmesi veya saat farkında boşluk kalmaması için poliçeyi gidişten 1 gün önce başlatıp dönüşten en az 1 gün sonra bitirmek en güvenlisidir.
+      </div>
+    </section>
+
+    <section id="view-branch" class="stage-card hidden">
+      <div class="stage-top">
+        <div>
+          <div class="stage-kicker">Yetki Bölgesi</div>
+          <h2 class="stage-title">Hangi İlden Başvurunca VFS'nin Hangi Şubesine Gidilir?</h2>
+        </div>
+        <span class="pill info">Bölge Yönlendirici</span>
+      </div>
+
+      <div class="before-box">
+        <h3>Başvuru İlini Seç</h3>
+        <select id="citySelect" aria-label="Başvuru ili" style="width:100%;max-width:360px;margin-top:4px;">
+          <option value="hatay">Hatay (Dörtyol / İskenderun / Antakya)</option>
+          <option value="adana">Adana</option>
+          <option value="gaziantep">Gaziantep</option>
+          <option value="mersin">Mersin</option>
+          <option value="ankara">Ankara</option>
+          <option value="istanbul">İstanbul</option>
+          <option value="izmir">İzmir</option>
+          <option value="antalya">Antalya</option>
+          <option value="bursa">Bursa</option>
+          <option value="diyarbakir">Diyarbakır</option>
+        </select>
+        <div class="ok-box" id="branchBox" style="margin-top:12px;margin-bottom:0;"></div>
+      </div>
+
+      <div class="warn-box">
+        <strong>Güncellik Notu:</strong> VFS Global şube açıklıkları ve konsolosluk yetki bölgeleri değişebildiğinden randevu almadan önce resmi VFS Global Çek Cumhuriyeti Türkiye sayfasından son durumu teyit et.
+      </div>
+    </section>
+
+    <section class="notes-box">
+      <div class="stage-kicker" style="margin-bottom:6px;">Notlar & Gerçekleşen Harcamalar</div>
+      <textarea id="notes" placeholder="0-5 yaş çocukların pasaport bitiş tarihleri, sigorta poliçe noları veya VFS notları..."></textarea>
+      <div class="small">Tüm veriler tarayıcında (localStorage) otomatik kaydedilir.</div>
+    </section>
+  </div>
+
+  <script>
+    const STAGES = [
+      {
+        id: "s1", num: 1, phase: "VFS ÖNCESİ", short: "Plan & Pasaport", title: "Kademe 1: Planlama ve Pasaport Kontrolü", timing: "Seyahatten 10–16 hafta önce",
+        beforeGo: [
+          "Nüfus Müdürlüğü'ne gitmeden önce: Eski pasaportlar (varsa), kimlikler, 0–5 yaş çocuklar için net yüz görünümlü fotoğraf.",
+          "Ebeveynlerin birlikte işlem yapması ve çocuk pasaportlarının bitiş sürelerinin kontrolü."
+        ],
+        costItems: () => [{ label: "Pasaport yenileme gerekirse (mevcut geçerliyse 0 €)", eur: 0 }],
+        tasks: [
+          { id: "t1_1", label: "Seyahat tarihini ve Prag / Brno güzergâhını netleştir", where: "Aile planı", why: "Tüm rezervasyon ve sigorta tarihleri buna bağlanır.", tip: "Çocukların yorulmayacağı transfer süreleri seç." },
+          { id: "t1_2", label: "Yetişkin ve 0–5 yaş çocuk pasaportlarının +3 ay geçerliliğini kontrol et", where: "Nüfus Müdürlüğü", why: "Eksik süre başvuruyu durdurur.", tip: "Çocuk pasaportları daha kısa süreli olabilir." }
+        ]
+      },
+      {
+        id: "s2", num: 2, phase: "VFS ÖNCESİ", short: "Randevu & Ulaşım", title: "Kademe 2: Randevu ve Ön Rezervasyonlar", timing: "Seyahatten 6–10 hafta önce",
+        beforeGo: [
+          "VFS randevusu öncesi: Tüm bireylerin pasaport bilgileri ve doğum tarihleri (0–5 yaş muafiyet kontrolü).",
+          "Uçuş veya özel araç seçimine göre ruhsat/Yeşil Kart bilgisi."
+        ],
+        costItems: (a, u6, k6, transport) => {
+          const totalPeople = a + u6 + k6;
+          const list = [{ label: `VFS Global servis bedeli (tahmini 35 € × ${totalPeople} kişi)`, eur: 35 * totalPeople }];
+          if (transport === "car") list.push({ label: "Özel araç Yeşil Kart sigortası (tahmini)", eur: 90 });
+          return list;
+        },
+        tasks: [
+          { id: "t2_1", label: "VFS Global üzerinden tüm aile için aynı güne randevu al", where: "VFS Global", why: "Randevusuz teslim yapılmaz.", tip: "Aile randevularını peş peşe saatlere al." },
+          { id: "t2_2", label: "Konaklama rezervasyonlarını (bebek/çocuk uygunluğu dahil) çıkar", where: "Booking / davetiye", why: "Her gece için konaklama kanıtı gerekir.", tip: "İptal edilebilir seçenek tercih et." },
+          { id: "t2_3_flight", onlyTransport: "flight", label: "Gidiş-dönüş uçak rezervasyonunu (PNR) çıkar", where: "Hava yolu / acente", why: "Giriş-çıkış tarihlerini doğrular.", tip: "Vize çıkmadan iadesiz bilet alma." },
+          { id: "t2_3_car", onlyTransport: "car", label: "Araç ruhsatı, ehliyet ve Yeşil Kart sigortasını hazırla", where: "Sigorta acentesi", why: "Kara yolu geçişlerinde zorunludur.", tip: "Transit ülkeleri dilekçede belirt." }
+        ]
+      },
+      {
+        id: "s3", num: 3, phase: "VFS ÖNCESİ", short: "Resmi Evrak", title: "Kademe 3: Kurum, Nüfus ve Aile Evrakları", timing: "Randevudan 2–3 hafta önce",
+        beforeGo: [
+          "Kurum/e-Devlet: Aile bağını gösteren barkodlu nüfus kayıt örneği ve izin/görev yazısı.",
+          "0–5 yaş çocuklar için okul/öğrenci belgesi gerekmez; muvafakatname ihtiyacını kontrol et."
+        ],
+        costItems: (a, u6, k6) => {
+          const totalPeople = a + u6 + k6;
+          const list = [];
+          if (u6 + k6 > 0) list.push({ label: "Noter muvafakatname (gerekirse tahmini)", eur: 35 });
+          list.push({ label: `Fotokopi / çıktı (${totalPeople} kişi)`, eur: 5 * totalPeople });
+          return list;
+        },
+        tasks: [
+          { id: "t3_1", label: "Tam vukuatlı nüfus kayıt örneğini (aile bilgili) al", where: "e-Devlet", why: "Ebeveyn-çocuk bağını kanıtlar.", tip: "Barkodlu PDF kullan." },
+          { id: "t3_2", label: "Görev yeri ve onaylı izin yazısını temin et", where: "Kurum", why: "İzin tarihlerini doğrular.", tip: "Dönüşte göreve devam ifadesi olsun." },
+          { id: "t3_3", label: "0–5 yaş çocuklar için sponsorluk dilekçesi ve muvafakatname durumunu netleştir", where: "Kendi dilekçen / Noter", why: "Masraf ve ebeveyn rızası netleşir.", tip: "Öğrenci belgesi aramaya gerek yok." }
+        ]
+      },
+      {
+        id: "s4", num: 4, phase: "VFS ÖNCESİ", short: "Banka & Sigorta", title: "Kademe 4: Mali Belgeler ve Sağlık Sigortası", timing: "Randevudan 5–10 gün önce",
+        beforeGo: [
+          "Banka: Son 3 aylık döküm (ıslak imza/kaşe + imza sirküleri).",
+          "Sigorta: Yetişkinler ve 0–5 yaş çocuklar için 30.000 € teminatlı poliçe (-1 / +1 gün tamponlu)."
+        ],
+        costItems: (a, u6, k6) => {
+          const totalPeople = a + u6 + k6;
+          return [
+            { label: `Seyahat sağlık sigortası (tahmini 15 € × ${totalPeople} kişi)`, eur: 15 * totalPeople },
+            { label: `Biyometrik fotoğraf (tahmini 8 € × ${totalPeople} kişi)`, eur: 8 * totalPeople }
+          ];
+        },
+        tasks: [
+          { id: "t4_1", label: "Son 3 aylık banka dökümünü (imzalı, kaşeli + imza sirküleri) al", where: "Banka şubesi", why: "Bakiye ve gelir düzenini gösterir.", tip: "Son gün ani nakit girişi yapma." },
+          { id: "t4_2", label: "Maaş bordrolarını ekle", where: "e-Devlet / kurum", why: "Gelir akışını destekler.", tip: "Dökümle tutarlı olsun." },
+          { id: "t4_3", label: "Tüm aile için 30.000 € teminatlı sağlık sigortası yaptır", where: "Sigorta acentesi", why: "Schengen giriş şartıdır.", tip: "Dönüşe +1 gün tampon ekle." }
+        ]
+      },
+      {
+        id: "s5", num: 5, phase: "VFS GÜNÜ", short: "VFS Teslim", title: "Kademe 5: Başvuru Merkezi Teslimi ve Harç", timing: "Randevu günü",
+        beforeGo: [
+          "0–5 yaş çocuklar için vize harcı 0 €; yetişkin ve 6–11 yaş harçlarını hazırla.",
+          "Dosyaları kişi bazlı ayraçlarla sıraya koy ve takip fişini sakla."
+        ],
+        costItems: (a, u6, k6) => [
+          { label: `Yetişkin vize harcı (90 € × ${a})`, eur: 90 * a },
+          { label: `0–5 yaş vize harcı (0 € × ${u6} — muaf)`, eur: 0 },
+          { label: `6–11 yaş vize harcı (45 € × ${k6})`, eur: 45 * k6 }
+        ],
+        tasks: [
+          { id: "t5_1", label: "Tarih çapraz kontrolünü yap ve dosyalara kişi bazlı sıra ver", where: "Evde kontrol", why: "Gişede zaman kazandırır.", tip: "İzin = Uçuş/Araç = Otel = Sigorta." },
+          { id: "t5_2", label: "Teslimi tamamla, 0–5 yaş muafiyetini/fişi kontrol et", where: "VFS Global", why: "Takip numarası için gereklidir.", tip: "Fişin fotoğrafını çek." }
+        ]
+      },
+      {
+        id: "s6", num: 6, phase: "VFS SONRASI", short: "Takip & Kontrol", title: "Kademe 6: VFS Sonrası Takip ve Pasaport Kontrolü", timing: "Teslim sonrası",
+        beforeGo: [
+          "VFS takip fişindeki referans numarasını el altında tut.",
+          "Pasaport teslim alındığında vize etiketindeki tarih ve isimleri hemen kontrol et."
+        ],
+        costItems: () => [{ label: "Kargo/teslim ek hizmeti seçildiyse kurum tarifesine göre", eur: 0 }],
+        tasks: [
+          { id: "t6_1", label: "Takip numarasıyla başvuru durumunu ve pasaport dönüşünü izle", where: "VFS Global portalı", why: "Değerlendirme ve teslim zamanını kaçırmamak için.", tip: "SMS/e-posta bildirimlerini kontrol et." },
+          { id: "t6_2", label: "Pasaport dönünce vize geçerliliği, giriş sayısı ve isim yazımını doğrula", where: "Teslim noktası", why: "Baskı hatası varsa erken müdahale edilir.", tip: "Poliçe ve rezervasyon tarihleriyle karşılaştır." }
+        ]
+      }
+    ];
+
+    const BRANCH_INFO = {
+      hatay: "Genellikle <strong>Ankara Büyükelçiliği yetki bölgesi</strong> kapsamındadır; dönemine göre <strong>Gaziantep</strong> veya <strong>Ankara</strong> VFS Global şubesi üzerinden başvuru yapılır. Randevu ekranındaki güncel şube seçimini teyit et.",
+      adana: "Genellikle <strong>Ankara Büyükelçiliği yetki bölgesi</strong> kapsamındadır (Gaziantep veya Ankara VFS merkezi).",
+      gaziantep: "Açık olduğu dönemlerde <strong>VFS Global Gaziantep</strong> veya <strong>Ankara</strong> başvuru merkezi.",
+      mersin: "Genellikle <strong>Ankara Büyükelçiliği yetki bölgesi</strong> (Gaziantep / Ankara VFS merkezi).",
+      ankara: "<strong>VFS Global Ankara</strong> başvuru merkezi.",
+      istanbul: "<strong>VFS Global İstanbul</strong> (İstanbul Başkonsolosluğu yetki bölgesi).",
+      izmir: "<strong>VFS Global İzmir</strong> başvuru merkezi.",
+      antalya: "<strong>VFS Global Antalya</strong> veya yetki dağılımına göre İzmir / Ankara.",
+      bursa: "Genellikle İstanbul Başkonsolosluğu yetki bölgesi (İstanbul / Bursa VFS durumu kontrol edilmeli).",
+      diyarbakir: "Genellikle <strong>Ankara Büyükelçiliği yetki bölgesi</strong> (Gaziantep veya Ankara VFS merkezi)."
+    };
+
+    const KEY = "cz_visa_u6_v2";
+    const state = Object.assign({
+      adults: 2, under6: 2, kids6to11: 0, eurRate: 38,
+      transport: "flight", lockMode: "free", view: "stages",
+      city: "hatay", goDate: "", backDate: "",
+      activeStageIdx: 0, checked: {}, notes: ""
+    }, JSON.parse(localStorage.getItem(KEY) || "{}"));
+
+    const els = {
+      adults: document.getElementById("adultsInput"),
+      under6: document.getElementById("under6Input"),
+      kids6to11: document.getElementById("kids6to11Input"),
+      eurRate: document.getElementById("eurRateInput"),
+      transport: document.getElementById("transportSelect"),
+      lockMode: document.getElementById("lockModeSelect"),
+      resetBtn: document.getElementById("resetBtn"),
+      stepper: document.getElementById("stepper"),
+      viewStages: document.getElementById("view-stages"),
+      viewUnder6: document.getElementById("view-under6"),
+      viewMuvafakat: document.getElementById("view-muvafakat"),
+      viewInsurance: document.getElementById("view-insurance"),
+      viewBranch: document.getElementById("view-branch"),
+      under6CostBox: document.getElementById("under6CostBox"),
+      goDate: document.getElementById("goDateInput"),
+      backDate: document.getElementById("backDateInput"),
+      insuranceCalcBox: document.getElementById("insuranceCalcBox"),
+      citySelect: document.getElementById("citySelect"),
+      branchBox: document.getElementById("branchBox"),
+      overallText: document.getElementById("overallText"),
+      peopleSummary: document.getElementById("peopleSummary"),
+      overallBar: document.getElementById("overallBar"),
+      totalEur: document.getElementById("totalEur"),
+      totalTry: document.getElementById("totalTry"),
+      notes: document.getElementById("notes")
+    };
+
+    function save() { localStorage.setItem(KEY, JSON.stringify(state)); }
+    function fmtTry(eur) { return Math.round(eur * state.eurRate).toLocaleString("tr-TR") + " TL"; }
+    function getStageTasks(s) { return s.tasks.filter(t => !t.onlyTransport || t.onlyTransport === state.transport); }
+    function isStageDone(s) { const t = getStageTasks(s); return t.length > 0 && t.every(x => !!state.checked[x.id]); }
+    function isStageUnlocked(idx) { return state.lockMode === "free" || idx === 0 || isStageDone(STAGES[idx - 1]); }
+
+    function updateTotals() {
+      let totalTasks = 0, doneTasks = 0, grandEur = 0;
+      STAGES.forEach(s => {
+        const tasks = getStageTasks(s);
+        totalTasks += tasks.length;
+        doneTasks += tasks.filter(t => !!state.checked[t.id]).length;
+        s.costItems(state.adults, state.under6, state.kids6to11, state.transport).forEach(c => { grandEur += c.eur; });
+      });
+      const pct = totalTasks ? Math.round((doneTasks / totalTasks) * 100) : 0;
+      els.overallText.textContent = `Genel İlerleme: ${doneTasks} / ${totalTasks} görev (%${pct})`;
+      els.overallBar.style.width = `${pct}%`;
+      els.peopleSummary.textContent = `${state.adults} Yetişkin + ${state.under6} (0–5 Yaş) + ${state.kids6to11} (6–11 Yaş)`;
+      els.totalEur.textContent = `${grandEur.toLocaleString("tr-TR")} €`;
+      els.totalTry.textContent = `≈ ${fmtTry(grandEur)}`;
+
+      const u6Fee = 0;
+      const u6Ins = 15 * state.under6;
+      const u6Photo = 8 * state.under6;
+      const u6Serv = 35 * state.under6;
+      const u6Total = u6Fee + u6Ins + u6Photo + u6Serv;
+      els.under6CostBox.innerHTML = `
+        <div class="cost-box-title">Sadece 0–5 Yaş Çocuklar İçin Tahmini Kalemler (${state.under6} çocuk)</div>
+        <div class="cost-row"><span>Vize Harcı (Muaf)</span><span>0 €</span></div>
+        <div class="cost-row"><span>Sağlık Sigortası (15 € × ${state.under6})</span><span>${u6Ins} € (≈ ${fmtTry(u6Ins)})</span></div>
+        <div class="cost-row"><span>Biyometrik Fotoğraf (8 € × ${state.under6})</span><span>${u6Photo} € (≈ ${fmtTry(u6Photo)})</span></div>
+        <div class="cost-row"><span>Aracı Kurum Servis Bedeli (35 € × ${state.under6})</span><span>${u6Serv} € (≈ ${fmtTry(u6Serv)})</span></div>
+        <div class="cost-row"><span>0–5 Yaş Tahmini Ara Toplam</span><span>${u6Total} € (≈ ${fmtTry(u6Total)})</span></div>
+      `;
+    }
+
+    function updateInsuranceDates() {
+      if (!state.goDate || !state.backDate) {
+        els.insuranceCalcBox.innerHTML = "Gidiş ve dönüş tarihini seçtiğinde önerilen poliçe aralığı burada görünür.";
+        return;
+      }
+      const go = new Date(state.goDate + "T00:00:00");
+      const back = new Date(state.backDate + "T00:00:00");
+      if (back < go) {
+        els.insuranceCalcBox.innerHTML = "Dönüş tarihi gidiş tarihinden önce olamaz.";
+        return;
+      }
+      go.setDate(go.getDate() - 1);
+      back.setDate(back.getDate() + 1);
+      const fmt = d => d.toLocaleDateString("tr-TR");
+      els.insuranceCalcBox.innerHTML = `<strong>Önerilen Poliçe Aralığı:</strong> ${fmt(go)} – ${fmt(back)} (gidişten 1 gün önce başlar, dönüşten 1 gün sonra biter).`;
+    }
+
+    function updateBranch() {
+      els.branchBox.innerHTML = BRANCH_INFO[state.city] || "Lütfen bir il seç.";
+    }
+
+    function renderStepper() {
+      els.stepper.innerHTML = "";
+      STAGES.forEach((s, idx) => {
+        const unlocked = isStageUnlocked(idx);
+        const done = isStageDone(s);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "step-pill" + (idx === state.activeStageIdx ? " active" : "") + (done ? " done" : "") + (!unlocked ? " locked" : "");
+        btn.disabled = !unlocked;
+        btn.innerHTML = `<span>${done ? "✓" : !unlocked ? "🔒" : s.phase}</span><strong>${s.num}. ${s.short}</strong>`;
+        btn.addEventListener("click", () => { state.view = "stages"; state.activeStageIdx = idx; save(); render(); });
+        els.stepper.appendChild(btn);
+      });
+    }
+
+    function renderStage() {
+      const idx = Math.min(state.activeStageIdx, STAGES.length - 1);
+      const stage = STAGES[idx];
+      const tasks = getStageTasks(stage);
+      const costs = stage.costItems(state.adults, state.under6, state.kids6to11, state.transport);
+      const stageEur = costs.reduce((a, c) => a + c.eur, 0);
+      const doneCount = tasks.filter(t => !!state.checked[t.id]).length;
+      const allDone = tasks.length > 0 && doneCount === tasks.length;
+      const canGoNext = state.lockMode === "free" || allDone;
+
+      const phaseCls = stage.phase === "VFS GÜNÜ" ? "warn" : stage.phase === "VFS SONRASI" ? "ok" : "info";
+
+      const card = document.createElement("section");
+      card.className = "stage-card";
+      card.innerHTML = `
+        <div class="stage-top">
+          <div>
+            <div class="stage-kicker">Kademe ${stage.num} / ${STAGES.length} • ${stage.phase}</div>
+            <h2 class="stage-title">${stage.title}</h2>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <span class="pill ${phaseCls}">${stage.phase}</span>
+            <span class="pill warn">${stage.timing}</span>
+            <span class="pill ${allDone ? "ok" : ""}">${doneCount} / ${tasks.length} tamam</span>
+          </div>
+        </div>
+        <div class="before-box">
+          <h3>Şu an buraya gitmeden önce bunları hazırla</h3>
+          <ul>${stage.beforeGo.map(x => `<li>${x}</li>`).join("")}</ul>
+        </div>
+        <div class="cost-box">
+          <div class="cost-box-title">Bu Kademenin Tahmini Masrafı</div>
+          ${costs.map(c => `<div class="cost-row"><span>${c.label}</span><span>${c.eur} € (≈ ${fmtTry(c.eur)})</span></div>`).join("")}
+          <div class="cost-row"><span>Kademe Toplamı</span><span>${stageEur} € (≈ ${fmtTry(stageEur)})</span></div>
+        </div>
+        <div class="task-list"></div>
+        <div class="nav-row">
+          <button type="button" id="prevBtn" ${idx === 0 ? "disabled" : ""}>← Önceki Kademe</button>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            ${!allDone ? `<button type="button" id="completeStageBtn">Bu Kademeyi Tamamla</button>` : ""}
+            ${idx < STAGES.length - 1
+              ? `<button type="button" id="nextBtn" class="${canGoNext ? "btn-primary" : ""}" ${!canGoNext ? "disabled" : ""}>Sonraki Kademe →</button>`
+              : `<span class="pill ok">Tüm kademeler tamamlandı</span>`
+            }
+          </div>
+        </div>
+      `;
+
+      const listEl = card.querySelector(".task-list");
+      tasks.forEach((t, tIdx) => {
+        const checked = !!state.checked[t.id];
+        const row = document.createElement("div");
+        row.className = "task" + (checked ? " done" : "");
+        row.innerHTML = `
+          <div class="task-head">
+            <span class="task-order">${tIdx + 1}</span>
+            <input type="checkbox" id="chk_${t.id}" ${checked ? "checked" : ""} />
+            <label class="task-label" for="chk_${t.id}">${t.label}</label>
+          </div>
+          <div class="task-detail">
+            <div class="detail-box"><strong>Nereden / Nasıl</strong>${t.where}</div>
+            <div class="detail-box"><strong>Neden Gerekli</strong>${t.why}</div>
+            <div class="detail-box"><strong>Dikkat</strong>${t.tip}</div>
+          </div>
+        `;
+        row.querySelector("input").addEventListener("change", (e) => { state.checked[t.id] = e.target.checked; save(); render(); });
+        listEl.appendChild(row);
+      });
+
+      els.viewStages.innerHTML = "";
+      els.viewStages.appendChild(card);
+
+      const prevBtn = card.querySelector("#prevBtn");
+      if (prevBtn) prevBtn.addEventListener("click", () => { state.activeStageIdx = Math.max(0, idx - 1); save(); render(); });
+      const compBtn = card.querySelector("#completeStageBtn");
+      if (compBtn) compBtn.addEventListener("click", () => { tasks.forEach(t => { state.checked[t.id] = true; }); if (idx < STAGES.length - 1) state.activeStageIdx = idx + 1; save(); render(); });
+      const nextBtn = card.querySelector("#nextBtn");
+      if (nextBtn) nextBtn.addEventListener("click", () => { if (!canGoNext) return; state.activeStageIdx = Math.min(STAGES.length - 1, idx + 1); save(); render(); });
+    }
+
+    function syncTabs() {
+      document.querySelectorAll(".view-tab").forEach(b => b.classList.toggle("active", b.dataset.view === state.view));
+      els.viewStages.classList.toggle("hidden", state.view !== "stages");
+      els.viewUnder6.classList.toggle("hidden", state.view !== "under6");
+      els.viewMuvafakat.classList.toggle("hidden", state.view !== "muvafakat");
+      els.viewInsurance.classList.toggle("hidden", state.view !== "insurance");
+      els.viewBranch.classList.toggle("hidden", state.view !== "branch");
+    }
+
+    function render() {
+      syncTabs();
+      updateTotals();
+      updateInsuranceDates();
+      updateBranch();
+      renderStepper();
+      renderStage();
+    }
+
+    els.adults.value = state.adults;
+    els.under6.value = state.under6;
+    els.kids6to11.value = state.kids6to11;
+    els.eurRate.value = state.eurRate;
+    els.transport.value = state.transport;
+    els.lockMode.value = state.lockMode;
+    els.citySelect.value = state.city;
+    els.goDate.value = state.goDate;
+    els.backDate.value = state.backDate;
+    els.notes.value = state.notes;
+
+    document.querySelectorAll(".view-tab").forEach(b => b.addEventListener("click", () => { state.view = b.dataset.view; save(); syncTabs(); }));
+    els.adults.addEventListener("input", () => { state.adults = Math.max(1, parseInt(els.adults.value || "1", 10)); save(); render(); });
+    els.under6.addEventListener("input", () => { state.under6 = Math.max(0, parseInt(els.under6.value || "0", 10)); save(); render(); });
+    els.kids6to11.addEventListener("input", () => { state.kids6to11 = Math.max(0, parseInt(els.kids6to11.value || "0", 10)); save(); render(); });
+    els.eurRate.addEventListener("input", () => { state.eurRate = Math.max(1, parseFloat(els.eurRate.value || "38")); save(); render(); });
+    els.transport.addEventListener("change", () => { state.transport = els.transport.value; save(); render(); });
+    els.lockMode.addEventListener("change", () => { state.lockMode = els.lockMode.value; save(); render(); });
+    els.citySelect.addEventListener("change", () => { state.city = els.citySelect.value; save(); updateBranch(); });
+    els.goDate.addEventListener("change", () => { state.goDate = els.goDate.value; save(); updateInsuranceDates(); });
+    els.backDate.addEventListener("change", () => { state.backDate = els.backDate.value; save(); updateInsuranceDates(); });
+    els.notes.addEventListener("input", () => { state.notes = els.notes.value; save(); });
+    els.resetBtn.addEventListener("click", () => { if (!confirm("Sıfırlansın mı?")) return; state.checked = {}; state.activeStageIdx = 0; state.notes = ""; els.notes.value = ""; save(); render(); });
+
+    render();
+  </script>
+  <div style="background:rgba(245,158,11,.09);border:1px solid rgba(245,158,11,.45);border-radius:12px;padding:13px 15px;margin:16px 0;color:#f1f5f9;font-size:13px;line-height:1.55">
+    <strong style="color:#f59e0b">Bilgilendirme ve sorumluluk notu:</strong>
+    Bu uygulamadaki bilgiler yalnızca genel bilgilendirme amacı taşır; hukuki danışmanlık
+    veya vize başvurusunun kabul edileceğine dair taahhüt değildir. Koşullar, belgeler,
+    ücretler ve başvuru merkezi bilgileri değişebilir. Başvuru öncesinde güncel bilgileri
+    ilgili konsolosluğun ve VFS Global’in resmî kaynaklarından doğrulayın. Polat Studio,
+    bilgilerin eksiksizliği veya güncelliği konusunda garanti vermez ve yürürlükteki
+    mevzuatın izin verdiği ölçüde, bu bilgilere dayanılarak alınan kararlardan doğabilecek
+    sorumluluğu kabul etmez.
+  </div>
+</body>
+</html>
